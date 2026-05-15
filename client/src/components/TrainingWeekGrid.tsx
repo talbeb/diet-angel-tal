@@ -8,7 +8,7 @@ interface Props {
   onConfirm: (s: TrainingSuggestion) => void;
 }
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_LABELS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
 function getWeekDates(): string[] {
   const today = new Date();
@@ -23,10 +23,7 @@ function getWeekDates(): string[] {
 }
 
 function formatTime(t: string) {
-  const [h, m] = t.split(':').map(Number);
-  const ampm = h >= 12 ? 'pm' : 'am';
-  const h12 = h % 12 || 12;
-  return `${h12}:${m.toString().padStart(2, '0')}${ampm}`;
+  return t.slice(0, 5);
 }
 
 export default function TrainingWeekGrid({ suggestions, confirmedThisWeek, confirming, onConfirm }: Props) {

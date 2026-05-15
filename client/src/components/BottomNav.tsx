@@ -8,10 +8,10 @@ interface Props {
 }
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'daily',   label: 'Daily',   icon: '📅' },
-  { id: 'analyze', label: 'ניתוח',   icon: '📷' },
-  { id: 'weight',  label: 'Weight',  icon: '⚖️' },
-  { id: 'fitness', label: 'Fitness', icon: '🏋️' },
+  { id: 'daily',   label: 'יומי',   icon: '📅' },
+  { id: 'analyze', label: 'ניתוח',  icon: '📷' },
+  { id: 'weight',  label: 'משקל',   icon: '⚖️' },
+  { id: 'fitness', label: 'כושר',   icon: '🏋️' },
 ];
 
 export default function BottomNav({ active, onChange }: Props) {

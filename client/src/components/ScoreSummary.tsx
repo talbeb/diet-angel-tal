@@ -15,7 +15,7 @@ export default function ScoreSummary({ score, settings }: Props) {
 
   return (
     <div className={styles.summary}>
-      <span className={styles.label}>Score</span>
+      <span className={styles.label}>ניקוד</span>
 
       <div className={styles.scores}>
         <span className={`${styles.pill} ${yellowOver ? styles.over : ''}`}>

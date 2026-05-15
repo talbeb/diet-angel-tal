@@ -43,7 +43,7 @@
   font-size: 20px;
   cursor: pointer;
   padding: 0 4px;
-  margin-left: auto;
+  margin-inline-start: auto;
   opacity: 0.6;
   transition: opacity 0.15s;
   line-height: 1;
@@ -95,7 +95,7 @@
 .fab {
   position: fixed;
   bottom: 80px;
-  right: calc(50% - 240px + 20px);
+  inset-inline-end: calc(50% - 240px + 20px);
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -126,6 +126,6 @@
 /* On small screens, anchor to viewport edge */
 @media (max-width: 480px) {
   .fab {
-    right: 20px;
+    inset-inline-end: 20px;
   }
 }

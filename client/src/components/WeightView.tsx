@@ -15,7 +15,7 @@ function toDateString(d: Date): string {
 
 function formatShortDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString('he-IL', { month: 'short', day: 'numeric' });
 }
 
 export default function WeightView() {
@@ -29,7 +29,7 @@ export default function WeightView() {
   useEffect(() => {
     Promise.all([fetchWeightEntries(), fetchSettings()])
       .then(([e, s]) => { setEntries(e); setSettings(s); })
-      .catch(() => setError('Could not load data.'))
+      .catch(() => setError('לא ניתן לטעון נתונים.'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -79,25 +79,25 @@ export default function WeightView() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1 className={styles.title}>⚖️ Weight Journey</h1>
+        <h1 className={styles.title}>⚖️ מסע המשקל</h1>
       </header>
 
       {/* Stats row */}
       {current != null && (
         <div className={styles.stats}>
           <div className={styles.statCard}>
-            <span className={styles.statLabel}>Current</span>
+            <span className={styles.statLabel}>נוכחי</span>
             <span className={styles.statValue}>{current} kg</span>
           </div>
           {goal != null && (
             <div className={styles.statCard}>
-              <span className={styles.statLabel}>Goal</span>
+              <span className={styles.statLabel}>יעד</span>
               <span className={styles.statValue}>{goal} kg</span>
             </div>
           )}
           {totalLossPct != null && (
             <div className={`${styles.statCard} ${onTrack ? styles.green : styles.red}`}>
-              <span className={styles.statLabel}>Lost so far</span>
+              <span className={styles.statLabel}>ירידה עד כה</span>
               <span className={styles.statValue}>
                 {totalLossPct > 0 ? '-' : '+'}{Math.abs(totalLossPct).toFixed(1)}%
               </span>
@@ -105,7 +105,7 @@ export default function WeightView() {
           )}
           {progressPct != null && (
             <div className={`${styles.statCard} ${onTrack ? styles.green : styles.red}`}>
-              <span className={styles.statLabel}>To goal</span>
+              <span className={styles.statLabel}>עד היעד</span>
               <span className={styles.statValue}>{progressPct.toFixed(0)}%</span>
             </div>
           )}
@@ -114,11 +114,11 @@ export default function WeightView() {
 
       {/* Chart */}
       {loading ? (
-        <p className={styles.msg}>Loading…</p>
+        <p className={styles.msg}>טוען…</p>
       ) : error ? (
         <p className={styles.errorMsg}>{error}</p>
       ) : entries.length < 2 ? (
-        <p className={styles.msg}>Add at least 2 entries to see the graph.</p>
+        <p className={styles.msg}>הוסף לפחות 2 רשומות כדי לראות את הגרף.</p>
       ) : (
         <div className={styles.chart}>
           <WeightChart data={chartData} goal={goal} color={chartColor} />
@@ -127,7 +127,7 @@ export default function WeightView() {
 
       {/* Add entry */}
       <div className={styles.addSection}>
-        <h2 className={styles.addTitle}>Log weight</h2>
+        <h2 className={styles.addTitle}>רשום משקל</h2>
         <div className={styles.addRow}>
           <input
             type="date"
@@ -138,7 +138,7 @@ export default function WeightView() {
           <input
             type="number"
             className={styles.input}
-            placeholder="kg"
+            placeholder='ק"ג'
             value={weightInput}
             onChange={(e) => setWeightInput(e.target.value)}
             min={0}
@@ -150,7 +150,7 @@ export default function WeightView() {
             disabled={!weightInput}
             type="button"
           >
-            Add
+            הוסף
           </button>
         </div>
       </div>

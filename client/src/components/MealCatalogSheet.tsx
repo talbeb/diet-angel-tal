@@ -92,13 +92,13 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
         <div className={styles.handle} />
 
         <div className={styles.header}>
-          <h2 className={styles.title}>🍽️ Add a meal</h2>
+          <h2 className={styles.title}>🍽️ הוסף ארוחה</h2>
           <div className={styles.searchWrap}>
             <span className={styles.searchIcon}>🔍</span>
             <input
               className={styles.searchInput}
               type="text"
-              placeholder="Search..."
+              placeholder="חיפוש..."
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSelected(null); }}
               autoComplete="off"
@@ -112,10 +112,10 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
         </div>
 
         <div className={styles.list}>
-          {loadError && <p className={styles.errorMsg}>Could not load catalog.</p>}
-          {!loadError && items.length === 0 && <p className={styles.loadingMsg}>Loading…</p>}
+          {loadError && <p className={styles.errorMsg}>לא ניתן לטעון קטלוג.</p>}
+          {!loadError && items.length === 0 && <p className={styles.loadingMsg}>טוען…</p>}
           {groups.length === 0 && items.length > 0 && (
-            <p className={styles.emptyMsg}>No results for "{query}"</p>
+            <p className={styles.emptyMsg}>אין תוצאות עבור "{query}"</p>
           )}
           {groups.map(([category, catItems]) => (
             <div key={category}>
@@ -141,7 +141,7 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
 
         <div className={styles.footer}>
           <div className={styles.timePicker}>
-            <label className={styles.timeLabel} htmlFor="catalog-meal-time">🕐 Time</label>
+            <label className={styles.timeLabel} htmlFor="catalog-meal-time">🕐 שעה</label>
             <input
               id="catalog-meal-time"
               type="time"
@@ -151,14 +151,14 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
             />
           </div>
           <div className={styles.actions}>
-            <button className={styles.cancel} onClick={onClose} type="button">Cancel</button>
+            <button className={styles.cancel} onClick={onClose} type="button">ביטול</button>
             <button
               className={styles.add}
               onClick={handleAdd}
               disabled={!selected || adding}
               type="button"
             >
-              {adding ? 'Adding…' : 'Add meal ✓'}
+              {adding ? 'מוסיף…' : 'הוסף ארוחה ✓'}
             </button>
           </div>
         </div>

@@ -13,7 +13,7 @@ function toNum(val: string): number | null {
   return isNaN(n) || val.trim() === '' ? null : n;
 }
 
-const ALL_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ALL_DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
 export default function SettingsSheet({ settings, onSave, onClose }: Props) {
   const [weightGoal, setWeightGoal] = useState(settings.weightGoal?.toString() ?? '');
@@ -56,18 +56,18 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
       <div className={styles.overlay} onClick={onClose} />
       <div className={styles.sheet}>
         <div className={styles.handle} />
-        <h2 className={styles.title}>⚙️ Settings</h2>
+        <h2 className={styles.title}>⚙️ הגדרות</h2>
 
         <div className={styles.fields}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="weight-goal">
-              🎯 Weight goal (kg)
+              🎯 יעד משקל (ק"ג)
             </label>
             <input
               id="weight-goal"
               type="number"
               className={styles.input}
-              placeholder="e.g. 70"
+              placeholder="70"
               value={weightGoal}
               onChange={(e) => setWeightGoal(e.target.value)}
               min={0}
@@ -76,13 +76,13 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="max-yellow">
-              ⭐ Max yellow stars / day
+              ⭐ מקסימום כוכבים צהובים / יום
             </label>
             <input
               id="max-yellow"
               type="number"
               className={styles.input}
-              placeholder="e.g. 4"
+              placeholder="4"
               value={maxYellow}
               onChange={(e) => setMaxYellow(e.target.value)}
               min={0}
@@ -92,13 +92,13 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="max-red">
-              <span style={{ color: '#e53935' }}>★</span> Max red stars / day
+              <span style={{ color: '#e53935' }}>★</span> מקסימום כוכבים אדומים / יום
             </label>
             <input
               id="max-red"
               type="number"
               className={styles.input}
-              placeholder="e.g. 2"
+              placeholder="2"
               value={maxRed}
               onChange={(e) => setMaxRed(e.target.value)}
               min={0}
@@ -106,17 +106,17 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
             />
           </div>
 
-          <div className={styles.sectionDivider}>🏋️ Training</div>
+          <div className={styles.sectionDivider}>🏋️ אימונים</div>
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="trainings-per-week">
-              Trainings per week
+              אימונים בשבוע
             </label>
             <input
               id="trainings-per-week"
               type="number"
               className={styles.input}
-              placeholder="e.g. 3"
+              placeholder="3"
               value={trainingsPerWeek}
               onChange={(e) => setTrainingsPerWeek(e.target.value)}
               min={1}
@@ -126,7 +126,7 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Preferred days</label>
+            <label className={styles.label}>ימים מועדפים</label>
             <div className={styles.dayGrid}>
               {ALL_DAYS.map((day, idx) => (
                 <button
@@ -143,7 +143,7 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
 
           <div className={styles.fieldRow}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="time-from">From</label>
+              <label className={styles.label} htmlFor="time-from">מ-</label>
               <input
                 id="time-from"
                 type="time"
@@ -153,7 +153,7 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="time-to">To</label>
+              <label className={styles.label} htmlFor="time-to">עד</label>
               <input
                 id="time-to"
                 type="time"
@@ -166,13 +166,13 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="session-duration">
-              Session duration (min)
+              משך אימון (דקות)
             </label>
             <input
               id="session-duration"
               type="number"
               className={styles.input}
-              placeholder="e.g. 60"
+              placeholder="60"
               value={sessionDurationMin}
               onChange={(e) => setSessionDurationMin(e.target.value)}
               min={15}
@@ -183,10 +183,10 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
 
         <div className={styles.actions}>
           <button className={styles.cancel} onClick={onClose} type="button">
-            Cancel
+            ביטול
           </button>
           <button className={styles.save} onClick={handleSave} disabled={loading} type="button">
-            {loading ? 'Saving…' : 'Save ✓'}
+            {loading ? 'שומר…' : 'שמור ✓'}
           </button>
         </div>
       </div>

@@ -12,7 +12,7 @@ export default function MealList({ meals, definitions, onDelete }: Props) {
     return (
       <div className={styles.empty}>
         <span className={styles.angel}>👼</span>
-        <p>No meals yet. Add one!</p>
+        <p>אין ארוחות עדיין. הוסף אחת!</p>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function MealList({ meals, definitions, onDelete }: Props) {
             <button
               className={styles.delete}
               onClick={() => onDelete(m._id)}
-              title="Remove meal"
+              title="הסר ארוחה"
               type="button"
             >
               ×

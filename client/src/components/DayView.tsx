@@ -18,9 +18,9 @@ function formatDisplayDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00');
   const today = toDateString(new Date());
   const yesterday = toDateString(new Date(Date.now() - 86400000));
-  if (dateStr === today) return 'Today';
-  if (dateStr === yesterday) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  if (dateStr === today) return 'היום';
+  if (dateStr === yesterday) return 'אתמול';
+  return d.toLocaleDateString('he-IL', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 function currentTime(): string {
@@ -52,10 +52,10 @@ export default function DayView() {
   useEffect(() => {
     fetchMealDefinitions()
       .then(setDefinitions)
-      .catch(() => setError('Could not load meal definitions.'));
+      .catch(() => setError('לא ניתן לטעון הגדרות ארוחות.'));
     fetchSettings()
       .then(setSettings)
-      .catch(() => setError('Could not load settings.'));
+      .catch(() => setError('לא ניתן לטעון הגדרות.'));
   }, []);
 
   // Load meals whenever date changes
@@ -66,7 +66,7 @@ export default function DayView() {
       const data = await fetchMealsForDate(date);
       setMeals(data);
     } catch {
-      setError('Could not load meals.');
+      setError('לא ניתן לטעון ארוחות.');
     } finally {
       setLoading(false);
     }
@@ -113,25 +113,24 @@ export default function DayView() {
         <button
           className={styles.navBtn}
           onClick={() => shiftDate(1)}
-          disabled={isToday}
           type="button"
         >
           ›
         </button>
-        {!isToday && (
+        {date !== toDateString(new Date()) && (
           <button
             className={styles.todayBtn}
             onClick={() => setDate(toDateString(new Date()))}
             type="button"
           >
-            Today
+            היום
           </button>
         )}
         <button
           className={styles.settingsBtn}
           onClick={() => setSettingsOpen(true)}
           type="button"
-          aria-label="Settings"
+          aria-label="הגדרות"
         >
           ⚙️
         </button>
@@ -143,13 +142,13 @@ export default function DayView() {
       {/* Meals */}
       {error && <p className={styles.error}>{error}</p>}
       {loading ? (
-        <p className={styles.loadingMsg}>Loading…</p>
+        <p className={styles.loadingMsg}>טוען…</p>
       ) : definitions ? (
         <MealList meals={meals} definitions={definitions} onDelete={handleDeleteMeal} />
       ) : null}
 
       {/* FAB */}
-      <button className={styles.fab} onClick={() => setSheetOpen(true)} type="button" aria-label="Add meal">
+      <button className={styles.fab} onClick={() => setSheetOpen(true)} type="button" aria-label="הוסף ארוחה">
         +
       </button>
 

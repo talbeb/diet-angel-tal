@@ -37,7 +37,7 @@ export default function FitnessView() {
       setWeekStart(data.weekStart);
       setWeekEnd(data.weekEnd);
     } catch {
-      setError('Failed to load week trainings.');
+      setError('לא ניתן לטעון אימוני השבוע.');
     }
   }, [today]);
 
@@ -55,7 +55,7 @@ export default function FitnessView() {
         setLoadingStatus(false);
         window.history.replaceState({}, '', window.location.pathname);
       } else if (params.get('calendarError')) {
-        setError('Calendar connection was denied or failed.');
+        setError('חיבור היומן נדחה או נכשל.');
         setLoadingStatus(false);
         window.history.replaceState({}, '', window.location.pathname);
       }
@@ -79,7 +79,7 @@ export default function FitnessView() {
       // which then redirects back here with ?calendarConnected=true
       window.location.href = url;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to connect calendar.');
+      setError(e instanceof Error ? e.message : 'לא ניתן לחבר יומן.');
       setLoadingAuth(false);
     }
   }
@@ -101,7 +101,7 @@ export default function FitnessView() {
       setSuggestions(data.suggestions ?? []);
       if (data.message) setSuggestionsMessage(data.message);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to get suggestions.');
+      setError(e instanceof Error ? e.message : 'לא ניתן לקבל הצעות.');
     } finally {
       setLoadingSuggestions(false);
     }
@@ -118,7 +118,7 @@ export default function FitnessView() {
       setTrainings((prev) => [...prev, training]);
       setSuggestions((prev) => prev.filter((x) => !(x.date === s.date && x.startTime === s.startTime)));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to confirm training.');
+      setError(e instanceof Error ? e.message : 'לא ניתן לאשר אימון.');
     } finally {
       setConfirming(null);
     }
@@ -129,19 +129,19 @@ export default function FitnessView() {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>🏋️ Fitness</h1>
+      <h1 className={styles.title}>🏋️ כושר</h1>
 
       {/* Weekly progress */}
       <div className={styles.progressCard}>
         <div className={styles.progressLabel}>
-          <span>This week</span>
-          <span className={styles.progressCount}>{progress} / {trainingsPerWeekTarget} trainings</span>
+          <span>השבוע</span>
+          <span className={styles.progressCount}>{progress} / {trainingsPerWeekTarget} אימונים</span>
         </div>
         <div className={styles.progressBar}>
           <div className={styles.progressFill} style={{ width: `${progressPct}%` }} />
         </div>
         {progress >= trainingsPerWeekTarget && (
-          <div className={styles.goalReached}>Target reached! 💪</div>
+          <div className={styles.goalReached}>!השגת יעד 💪</div>
         )}
       </div>
 
@@ -152,7 +152,7 @@ export default function FitnessView() {
             <div key={t._id} className={styles.trainingItem}>
               <span className={styles.trainingDate}>{t.date}</span>
               <span className={styles.trainingTime}>{t.startTime} – {t.endTime}</span>
-              <span className={styles.trainingDuration}>{t.durationMin} min</span>
+              <span className={styles.trainingDuration}>{t.durationMin} דק׳</span>
               {t.googleEventId && <span className={styles.calIcon}>📅</span>}
             </div>
           ))}
@@ -160,35 +160,35 @@ export default function FitnessView() {
       )}
 
       {weekStart && weekEnd && (
-        <p className={styles.weekRange}>Week: {weekStart} – {weekEnd}</p>
+        <p className={styles.weekRange}>שבוע: {weekStart} – {weekEnd}</p>
       )}
 
       {/* Calendar section — behind feature flag */}
       {ENABLE_CALENDAR && (
         <div className={styles.calendarSection}>
-          <h2 className={styles.sectionTitle}>Google Calendar</h2>
+          <h2 className={styles.sectionTitle}>גוגל קלנדר</h2>
 
           {loadingStatus ? (
-            <p className={styles.hint}>Checking connection…</p>
+            <p className={styles.hint}>בודק חיבור…</p>
           ) : calendarConnected ? (
             <>
-              <div className={styles.connectedBadge}>✓ Connected</div>
+              <div className={styles.connectedBadge}>✓ מחובר</div>
               <button
                 className={styles.primaryBtn}
                 onClick={handleFindSlots}
                 disabled={loadingSuggestions}
               >
-                {loadingSuggestions ? 'Analyzing your calendar…' : 'Find training slots'}
+                {loadingSuggestions ? 'מנתח את היומן שלך…' : 'מצא זמני אימון'}
               </button>
               <button className={styles.disconnectBtn} onClick={handleDisconnect}>
-                Disconnect
+                נתק
               </button>
             </>
           ) : (
             <>
-              <p className={styles.hint}>Connect Google Calendar to get AI-powered training slot suggestions.</p>
+              <p className={styles.hint}>חבר את גוגל קלנדר לקבלת הצעות זמני אימון מבוססות בינה מלאכותית.</p>
               <button className={styles.primaryBtn} onClick={handleConnect} disabled={loadingAuth}>
-                {loadingAuth ? 'Opening…' : 'Connect Google Calendar'}
+                {loadingAuth ? 'פותח…' : 'חבר גוגל קלנדר'}
               </button>
             </>
           )}
@@ -205,7 +205,7 @@ export default function FitnessView() {
       {(suggestions.length > 0 || trainings.length > 0) && (
         <div className={styles.gridSection}>
           <h2 className={styles.sectionTitle}>
-            {suggestions.length > 0 ? 'Suggested slots — tap + to confirm' : 'This week'}
+            {suggestions.length > 0 ? 'הצעות זמן — לחץ + לאישור' : 'השבוע'}
           </h2>
           <TrainingWeekGrid
             suggestions={suggestions}
