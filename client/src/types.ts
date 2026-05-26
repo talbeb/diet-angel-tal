@@ -79,6 +79,19 @@ export interface TrainingSuggestion {
   reason: string;
 }
 
+export interface Recipe {
+  _id: string;
+  recipeTitle: string;
+  timeToPrep: string;
+  numberOfDishes: string;
+  numberOfYellowStars: number;
+  numberOfRedStars: number;
+  tags: string[];
+  ingredients: string;
+  howToPrepare: string;
+  images: string[];
+}
+
 export interface WeightEntry {
   _id: string;
   date: string;    // YYYY-MM-DD

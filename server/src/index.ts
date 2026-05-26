@@ -11,6 +11,7 @@ import analyzeRouter from './routes/analyze';
 import calendarRouter from './routes/calendar';
 import trainingRouter from './routes/training';
 import mealCatalogRouter from './routes/mealCatalog';
+import recipesRouter from './routes/recipes';
 import MealCatalogItem from './models/MealCatalogItem';
 
 dotenv.config();
@@ -60,6 +61,11 @@ app.use('/api', analyzeRouter);
 if (ENABLE_CALENDAR) app.use('/api', calendarRouter);
 app.use('/api', trainingRouter);
 app.use('/api', mealCatalogRouter);
+app.use('/api', recipesRouter);
+
+// Serve recipe images from .claude/matkonim
+const recipeImagesDir = path.resolve(__dirname, '..', '..', '.claude', 'matkonim');
+app.use('/recipes-images', express.static(recipeImagesDir));
 
 // In production, serve the built client
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');

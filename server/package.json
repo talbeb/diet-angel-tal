@@ -6,6 +6,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "import-meals": "tsx src/scripts/importMealsFromImages.ts",
+    "import-recipes": "tsx src/scripts/importRecipesFromImages.ts",
+    "seed-recipes": "tsx src/scripts/seedRecipesFromBackup.ts",
     "seed-meal-catalog": "tsx src/scripts/seedMealCatalog.ts"
   },
   "dependencies": {

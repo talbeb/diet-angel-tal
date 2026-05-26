@@ -1,6 +1,6 @@
 import styles from './BottomNav.module.css';
 
-export type Tab = 'daily' | 'weight' | 'analyze' | 'fitness';
+export type Tab = 'daily' | 'weight' | 'analyze' | 'fitness' | 'recipes';
 
 interface Props {
   active: Tab;
@@ -12,6 +12,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'analyze', label: 'ניתוח',  icon: '📷' },
   { id: 'weight',  label: 'משקל',   icon: '⚖️' },
   { id: 'fitness', label: 'כושר',   icon: '🏋️' },
+  { id: 'recipes', label: 'מתכונים', icon: '📖' },
 ];
 
 export default function BottomNav({ active, onChange }: Props) {
