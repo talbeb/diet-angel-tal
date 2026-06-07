@@ -1,0 +1,30 @@
+{
+	"$schema": "./worker/node_modules/wrangler/config-schema.json",
+	"name": "diet-angel-tal",
+	"main": "worker/src/index.ts",
+	"compatibility_date": "2026-05-15",
+	// Access cannot protect *.workers.dev, so the only reachable hostname must be the
+	// Access-protected custom domain. Keep this false for production deploys.
+	"workers_dev": false,
+	"vars": {
+		"ENVIRONMENT": "production",
+		// Fill these from the Cloudflare Zero Trust dashboard (Access application):
+		"CF_ACCESS_TEAM_DOMAIN": "https://your-team.cloudflareaccess.com",
+		"CF_ACCESS_AUD": "REPLACE_WITH_ACCESS_APP_AUD_TAG"
+	},
+	"assets": {
+		"directory": "client/dist",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "diet-angel-tal",
+			"database_id": "2a7f70f8-0e7b-490a-a0fe-c89c426bd562",
+			"migrations_dir": "worker/migrations"
+		}
+	]
+}

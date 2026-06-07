@@ -5,8 +5,16 @@
   "scripts": {
     "dev:server": "cd server && npm run dev",
     "dev:client": "cd client && npm run dev",
-    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:cloudflare": "cd client && npm run build && cd ../worker && npm run dev",
+    "deploy:cloudflare": "cd client && npm run build && cd ../worker && npm run deploy",
+    "install:all": "cd server && npm install && cd ../client && npm install && cd ../worker && npm install",
+    "test:worker": "cd worker && npm test",
+    "typecheck:worker": "cd worker && npm run typecheck",
+    "d1:import-mongo:local": "node scripts/migrate-mongo-to-d1.mjs --local",
+    "d1:import-mongo:remote": "node scripts/migrate-mongo-to-d1.mjs --remote",
+    "test:migration": "node --test scripts/migrate-mongo-to-d1.test.mjs",
     "test:e2e": "npx playwright test",
+    "test:e2e:cloudflare": "npx playwright test -c playwright.cloudflare.config.ts",
     "test:e2e:ui": "npx playwright test --ui"
   },
   "devDependencies": {
