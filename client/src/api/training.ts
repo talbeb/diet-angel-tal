@@ -1,9 +1,8 @@
 import { Training } from '../types';
-
-const BASE = '/api';
+import { apiFetch } from './http';
 
 export async function getWeekTrainings(date: string): Promise<{ trainings: Training[]; weekStart: string; weekEnd: string }> {
-  const res = await fetch(`${BASE}/training/week?date=${date}`);
+  const res = await apiFetch(`/training/week?date=${date}`);
   if (!res.ok) throw new Error('Failed to fetch week trainings');
   return res.json();
 }
@@ -14,7 +13,7 @@ export async function confirmTraining(data: {
   endTime: string;
   durationMin: number;
 }): Promise<Training> {
-  const res = await fetch(`${BASE}/training`, {
+  const res = await apiFetch('/training', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -24,5 +23,5 @@ export async function confirmTraining(data: {
 }
 
 export async function deleteTraining(id: string): Promise<void> {
-  await fetch(`${BASE}/training/${id}`, { method: 'DELETE' });
+  await apiFetch(`/training/${id}`, { method: 'DELETE' });
 }

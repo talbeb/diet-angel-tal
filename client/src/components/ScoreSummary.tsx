@@ -8,7 +8,6 @@ interface Props {
 
 export default function ScoreSummary({ score, settings }: Props) {
   const { yellowStars, redStars } = score;
-  const isEmpty = yellowStars === 0 && redStars === 0;
 
   const yellowOver = settings?.maxYellowStars != null && yellowStars > settings.maxYellowStars;
   const redOver = settings?.maxRedStars != null && redStars > settings.maxRedStars;

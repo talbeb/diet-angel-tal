@@ -44,6 +44,12 @@ test.describe('Food Image Analysis', () => {
 
   test('full analysis flow with mocked API', async ({ page }) => {
     await page.route('**/api/analyze-image', async (route) => {
+      expect(route.request().headers()['content-type']).toContain('application/json');
+      const payload = route.request().postDataJSON() as { imageBase64?: string; mimeType?: string };
+      expect(payload.mimeType).toBe('image/jpeg');
+      expect(payload.imageBase64).toEqual(expect.any(String));
+      expect(payload.imageBase64!.length).toBeGreaterThan(0);
+
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

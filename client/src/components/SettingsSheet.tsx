@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Settings } from '../types';
+import { fetchMe } from '../api/me';
 import styles from './SettingsSheet.module.css';
 
 interface Props {
@@ -25,6 +26,13 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
   const [preferredTimeTo, setPreferredTimeTo] = useState(settings.preferredTimeTo ?? '');
   const [sessionDurationMin, setSessionDurationMin] = useState(settings.sessionDurationMin?.toString() ?? '');
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchMe()
+      .then((me) => setEmail(me.email))
+      .catch(() => setEmail(null));
+  }, []);
 
   function toggleDay(idx: number) {
     setPreferredDays((prev) =>
@@ -57,6 +65,11 @@ export default function SettingsSheet({ settings, onSave, onClose }: Props) {
       <div className={styles.sheet}>
         <div className={styles.handle} />
         <h2 className={styles.title}>⚙️ הגדרות</h2>
+        {email && (
+          <p style={{ textAlign: 'center', margin: '0 0 12px', fontSize: 13, opacity: 0.6 }}>
+            מחובר/ת כ־{email}
+          </p>
+        )}
 
         <div className={styles.fields}>
           <div className={styles.field}>
