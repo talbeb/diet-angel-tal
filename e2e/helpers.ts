@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3002/api';
+const API_BASE = process.env.E2E_API_BASE ?? 'http://localhost:3002/api';
 
 /** Fetch with retry — guards against server cold-start delays */
 async function apiFetch(url: string, options?: RequestInit, retries = 3): Promise<Response> {

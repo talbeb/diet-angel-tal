@@ -1,0 +1,29 @@
+{
+  "name": "diet-angel-tal-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config ../wrangler.jsonc --local --var ENVIRONMENT:development --var MOCK_USER_EMAIL:dev@example.com",
+    "dev:test": "wrangler dev --config ../wrangler.jsonc --local --var ENVIRONMENT:test --var MOCK_USER_EMAIL:e2e@example.com --port 8788",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc",
+    "d1:create": "wrangler d1 create diet-angel-tal --config ../wrangler.jsonc",
+    "d1:migrations:local": "wrangler d1 migrations apply DB --local --config ../wrangler.jsonc",
+    "d1:migrations:remote": "wrangler d1 migrations apply DB --remote --config ../wrangler.jsonc",
+    "d1:seed-backups:local": "node scripts/seed-backups-to-d1.mjs --local",
+    "d1:seed-backups:remote": "node scripts/seed-backups-to-d1.mjs --remote",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.12.18"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260511.1",
+    "@types/node": "^20.19.41",
+    "miniflare": "^4.20260508.0",
+    "typescript": "^5.4.5",
+    "vitest": "^4.1.6",
+    "wrangler": "^4.90.1"
+  }
+}

@@ -19,8 +19,8 @@ async function jsClick(locator: Locator) {
 test.describe('Daily Meals', () => {
   test('shows empty state when no meals logged', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('No meals yet. Add one!')).toBeVisible();
-    await expect(page.getByText('Today')).toBeVisible();
+    await expect(page.getByText(/No meals yet\. Add one!|אין ארוחות עדיין\. הוסף אחת!/)).toBeVisible();
+    await expect(page.getByText(/Today|היום/)).toBeVisible();
   });
 
   test('add a meal via the sheet', async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('Daily Meals', () => {
     await page.getByTitle('Remove meal').click();
 
     await expect(page.getByText('🍕')).not.toBeVisible();
-    await expect(page.getByText('No meals yet. Add one!')).toBeVisible();
+    await expect(page.getByText(/No meals yet\. Add one!|אין ארוחות עדיין\. הוסף אחת!/)).toBeVisible();
   });
 
   test('navigate to previous day and back', async ({ page }) => {

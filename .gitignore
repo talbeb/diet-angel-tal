@@ -3,5 +3,6 @@ dist/
 .env
 *.local
 .claude/
+.wrangler/
 .vite/
 test-results/
