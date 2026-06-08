@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { resetTestDb, seedSettings, seedCatalogItems } from '../helpers';
 
 async function jsClick(locator: Locator) {
@@ -19,12 +19,15 @@ test.beforeEach(async () => {
   await seedCatalogItems(ITEMS);
 });
 
+async function openCatalog(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'הוסף ארוחה', exact: true }).click();
+}
+
 test.describe('Meal Catalog Sheet', () => {
   test('opens catalog sheet with items grouped by category', async ({ page }) => {
-    await page.goto('/');
-
-    await page.getByRole('button', { name: 'Add meal' }).click();
-    await expect(page.getByText('Add a meal')).toBeVisible();
+    await openCatalog(page);
+    await expect(page.getByRole('heading', { name: /הוסף ארוחה/ })).toBeVisible();
 
     // Category headers present
     await expect(page.getByText('לחם ודגנים')).toBeVisible();
@@ -39,10 +42,9 @@ test.describe('Meal Catalog Sheet', () => {
   });
 
   test('search filters items by name', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
-    await page.getByPlaceholder('Search...').fill('אורז');
+    await page.getByPlaceholder('חיפוש...').fill('אורז');
 
     await expect(page.getByText('אורז לבן')).toBeVisible();
     await expect(page.getByText('לחם מלא')).not.toBeVisible();
@@ -50,10 +52,9 @@ test.describe('Meal Catalog Sheet', () => {
   });
 
   test('clearing search restores full list', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
-    await page.getByPlaceholder('Search...').fill('אורז');
+    await page.getByPlaceholder('חיפוש...').fill('אורז');
     await expect(page.getByText('לחם מלא')).not.toBeVisible();
 
     await page.getByRole('button', { name: '×' }).click();
@@ -61,18 +62,16 @@ test.describe('Meal Catalog Sheet', () => {
   });
 
   test('search with no results shows empty message', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
-    await page.getByPlaceholder('Search...').fill('xyznotfound');
-    await expect(page.getByText(/No results/)).toBeVisible();
+    await page.getByPlaceholder('חיפוש...').fill('xyznotfound');
+    await expect(page.getByText(/אין תוצאות/)).toBeVisible();
   });
 
-  test('Add button is disabled until an item is selected', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+  test('add button is disabled until an item is selected', async ({ page }) => {
+    await openCatalog(page);
 
-    const addBtn = page.getByRole('button', { name: 'Add meal ✓' });
+    const addBtn = page.getByRole('button', { name: 'הוסף ארוחה ✓' });
     await expect(addBtn).toBeDisabled();
 
     await page.getByText('אורז לבן').click();
@@ -80,65 +79,101 @@ test.describe('Meal Catalog Sheet', () => {
   });
 
   test('select item → add → meal appears in day list', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
     await page.getByText('אורז לבן').click();
-    await jsClick(page.getByRole('button', { name: 'Add meal ✓' }));
+    await jsClick(page.getByRole('button', { name: 'הוסף ארוחה ✓' }));
 
-    await expect(page.getByText('Add a meal')).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: /הוסף ארוחה/ })).not.toBeVisible();
     await expect(page.getByText('אורז לבן')).toBeVisible();
   });
 
   test('score updates correctly after adding catalog meal', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
     // אורז לבן: 0 yellow, 1 red
     await page.getByText('אורז לבן').click();
-    await jsClick(page.getByRole('button', { name: 'Add meal ✓' }));
+    await jsClick(page.getByRole('button', { name: 'הוסף ארוחה ✓' }));
 
     await expect(page.getByText(/★\s*1\s*\/\s*4/)).toBeVisible();
     await expect(page.getByText(/⭐\s*0\s*\/\s*5/)).toBeVisible();
   });
 
   test('search, select, and add full flow', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
     // Search narrows list
-    await page.getByPlaceholder('Search...').fill('שקדים');
+    await page.getByPlaceholder('חיפוש...').fill('שקדים');
     await expect(page.getByText('שקדים')).toBeVisible();
     await expect(page.getByText('אורז לבן')).not.toBeVisible();
 
     // Select and add
     await page.getByText('שקדים').click();
-    await jsClick(page.getByRole('button', { name: 'Add meal ✓' }));
+    await jsClick(page.getByRole('button', { name: 'הוסף ארוחה ✓' }));
 
-    await expect(page.getByText('Add a meal')).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: /הוסף ארוחה/ })).not.toBeVisible();
     await expect(page.getByText('שקדים')).toBeVisible();
     // שקדים has 1.5 yellow stars → score shows 1.5 / 5
     await expect(page.getByText(/⭐\s*1\.5\s*\/\s*5/)).toBeVisible();
   });
 
+  test('builds a meal from quantities and keeps row stars as catalog scores', async ({ page }) => {
+    await openCatalog(page);
+
+    const breadRow = page.getByTestId('catalog-row-לחם מלא');
+    await breadRow.click();
+    await breadRow.getByRole('button', { name: 'הוסף עוד לחם מלא' }).click();
+
+    await expect(page.getByTestId('catalog-quantity-לחם מלא')).toHaveText('2');
+    await expect(breadRow).toContainText('2 פרוסות');
+    await expect(breadRow).not.toContainText('★★');
+
+    const summary = page.getByTestId('meal-builder-summary');
+    await expect(summary).toContainText('סיכום הארוחה');
+    await expect(summary).toContainText('★ 2');
+    await expect(summary).toContainText('פריט אחד בארוחה');
+
+    const riceRow = page.getByTestId('catalog-row-אורז לבן');
+    await riceRow.click();
+    await expect(summary).toContainText('★ 3');
+    await expect(summary).toContainText('2 פריטים בארוחה');
+
+    await riceRow.getByRole('button', { name: 'הפחת אורז לבן' }).click();
+    await expect(page.getByTestId('catalog-quantity-אורז לבן')).toHaveCount(0);
+    await expect(summary).toContainText('★ 2');
+  });
+
+  test('adds a built meal as one meal with accumulated score', async ({ page }) => {
+    await openCatalog(page);
+
+    const breadRow = page.getByTestId('catalog-row-לחם מלא');
+    await breadRow.click();
+    await breadRow.getByRole('button', { name: 'הוסף עוד לחם מלא' }).click();
+    await page.getByTestId('catalog-row-אורז לבן').click();
+
+    await jsClick(page.getByRole('button', { name: 'הוסף ארוחה ✓' }));
+
+    await expect(page.getByRole('heading', { name: /הוסף ארוחה/ })).not.toBeVisible();
+    await expect(page.getByText('לחם מלא ×2 + אורז לבן')).toBeVisible();
+    await expect(page.getByText(/★\s*3\s*\/\s*4/)).toBeVisible();
+  });
+
   test('closing the sheet via Cancel does not add a meal', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
     await page.getByText('אורז לבן').click();
-    await jsClick(page.getByRole('button', { name: 'Cancel' }));
+    await jsClick(page.getByRole('button', { name: 'ביטול' }));
 
-    await expect(page.getByText('Add a meal')).not.toBeVisible();
-    await expect(page.getByText('No meals yet. Add one!')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /הוסף ארוחה/ })).not.toBeVisible();
+    await expect(page.getByText('אין ארוחות עדיין. הוסף אחת!')).toBeVisible();
   });
 
   test('closing the sheet via overlay does not add a meal', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Add meal' }).click();
+    await openCatalog(page);
 
     // Click outside the sheet (the overlay)
     await page.locator('.overlay, [class*="overlay"]').first().click({ position: { x: 10, y: 10 }, force: true });
 
-    await expect(page.getByText('No meals yet. Add one!')).toBeVisible();
+    await expect(page.getByText('אין ארוחות עדיין. הוסף אחת!')).toBeVisible();
   });
 });

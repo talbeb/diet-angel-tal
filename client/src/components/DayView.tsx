@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Meal, MealCatalogItem, MealDefinitions, DayScore, Settings } from '../types';
+import { Meal, MealDefinitions, DayScore, Settings } from '../types';
 import { fetchMealsForDate, fetchMealDefinitions, addMeal, deleteMeal, fetchSettings, saveSettings } from '../api/meals';
 import ScoreSummary from './ScoreSummary';
 import MealList from './MealList';
-import MealCatalogSheet from './MealCatalogSheet';
+import MealCatalogSheet, { BuiltCatalogMeal, formatAmount } from './MealCatalogSheet';
 import SettingsSheet from './SettingsSheet';
 import styles from './DayView.module.css';
 
@@ -36,6 +36,18 @@ function computeScore(meals: Meal[]): DayScore {
     }),
     { yellowStars: 0, redStars: 0 }
   );
+}
+
+function formatBuiltMealName(builtMeal: BuiltCatalogMeal): string {
+  return builtMeal.items
+    .map(({ item, quantity }) => (quantity > 1 ? `${item.mealName} ×${quantity}` : item.mealName))
+    .join(' + ');
+}
+
+function formatBuiltMealAmount(builtMeal: BuiltCatalogMeal): string {
+  return builtMeal.items
+    .map(({ item, quantity }) => formatAmount(item.amount, quantity))
+    .join(' + ');
 }
 
 export default function DayView() {
@@ -80,12 +92,12 @@ export default function DayView() {
     setDate(toDateString(d));
   }
 
-  async function handleAddMeal(item: MealCatalogItem, time: string) {
-    const created = await addMeal(date, item.mealName, time, {
-      yellowStars: item.numberOfYellowStars,
-      redStars: item.numberOfRedStars,
+  async function handleAddMeal(builtMeal: BuiltCatalogMeal, time: string) {
+    const created = await addMeal(date, formatBuiltMealName(builtMeal), time, {
+      yellowStars: builtMeal.yellowStars,
+      redStars: builtMeal.redStars,
       free: '',
-      amount: item.amount,
+      amount: formatBuiltMealAmount(builtMeal),
     });
     setMeals((prev) => [...prev, created].sort((a, b) => a.time.localeCompare(b.time)));
   }

@@ -7,6 +7,13 @@ interface Props {
   onDelete: (id: string) => void;
 }
 
+function renderStars(count: number, symbol: string): string {
+  if (count <= 0) return '';
+  const full = Math.floor(count);
+  const hasHalf = count - full >= 0.5;
+  return `${symbol.repeat(full)}${hasHalf ? '½' : ''}`;
+}
+
 export default function MealList({ meals, definitions, onDelete }: Props) {
   if (meals.length === 0) {
     return (
@@ -29,8 +36,8 @@ export default function MealList({ meals, definitions, onDelete }: Props) {
             <span className={styles.emoji}>{emoji}</span>
             <span className={styles.name}>{label}</span>
             <span className={styles.stars}>
-              {m.yellowStars > 0 && <span>{'⭐'.repeat(m.yellowStars)}</span>}
-              {m.redStars > 0 && <span className={styles.redStars}>{'★'.repeat(m.redStars)}</span>}
+              {m.yellowStars > 0 && <span>{renderStars(m.yellowStars, '⭐')}</span>}
+              {m.redStars > 0 && <span className={styles.redStars}>{renderStars(m.redStars, '★')}</span>}
             </span>
             <button
               className={styles.delete}

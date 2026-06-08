@@ -86,6 +86,59 @@
   padding: 0 4px;
 }
 
+.builderSummary {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #d9eedb;
+  border-radius: 12px;
+  background: #f6fbf6;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.summaryHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.summaryTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2f7d36;
+}
+
+.summaryCount,
+.summaryHint {
+  font-size: 12px;
+  color: #777;
+}
+
+.summaryScores {
+  display: flex;
+  gap: 6px;
+}
+
+.summaryPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.summaryHint {
+  grid-column: 1 / -1;
+}
+
 /* ── Scrollable list ──────────────────────────────────── */
 
 .list {
@@ -122,8 +175,8 @@
   display: flex;
   align-items: center;
   width: 100%;
+  min-height: 62px;
   padding: 10px 16px;
-  border: none;
   border-bottom: 1px solid #f0f0f0;
   background: #fff;
   cursor: pointer;
@@ -138,10 +191,49 @@
 
 .rowSelected {
   background: #e8f5e9;
+  cursor: default;
 }
 
 .rowSelected:active {
-  background: #c8e6c9;
+  background: #e8f5e9;
+}
+
+.quantityControl {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: 34px 38px 34px;
+  align-items: center;
+  height: 34px;
+  border: 1.5px solid #cae5cd;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.quantityBtn {
+  height: 100%;
+  border: none;
+  background: #fff;
+  color: #2f7d36;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quantityBtn:active {
+  background: #edf7ee;
+}
+
+.quantityValue {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #f2fbf3;
+  color: #1c6924;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 /* ── Stars ────────────────────────────────────────────── */
@@ -207,13 +299,6 @@
 .amount {
   font-size: 12px;
   color: #999;
-}
-
-.check {
-  font-size: 16px;
-  color: #4caf50;
-  font-weight: 700;
-  flex-shrink: 0;
 }
 
 /* ── Footer ───────────────────────────────────────────── */

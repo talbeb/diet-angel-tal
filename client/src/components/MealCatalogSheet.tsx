@@ -5,9 +5,22 @@ import styles from './MealCatalogSheet.module.css';
 
 interface Props {
   defaultTime: string;
-  onAdd: (item: MealCatalogItem, time: string) => Promise<void>;
+  onAdd: (meal: BuiltCatalogMeal, time: string) => Promise<void>;
   onClose: () => void;
 }
+
+export interface BuiltCatalogMealItem {
+  item: MealCatalogItem;
+  quantity: number;
+}
+
+export interface BuiltCatalogMeal {
+  items: BuiltCatalogMealItem[];
+  yellowStars: number;
+  redStars: number;
+}
+
+type SelectionState = Record<string, BuiltCatalogMealItem>;
 
 function groupByCategory(items: MealCatalogItem[]): [string, MealCatalogItem[]][] {
   const map = new Map<string, MealCatalogItem[]>();
@@ -52,11 +65,53 @@ function Stars({ yellow, red }: { yellow: number; red: number }) {
   );
 }
 
+function formatNumber(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+}
+
+function parseAmountNumber(value: string): number | null {
+  if (/^\d+(\.\d+)?$/.test(value)) return Number(value);
+  const fraction = value.match(/^(\d+)\/(\d+)$/);
+  if (fraction) return Number(fraction[1]) / Number(fraction[2]);
+  return null;
+}
+
+const PLURAL_UNITS: Record<string, string> = {
+  פרוסה: 'פרוסות',
+  יחידה: 'יחידות',
+  מנה: 'מנות',
+  כף: 'כפות',
+  כפית: 'כפיות',
+  כוס: 'כוסות',
+  גביע: 'גביעים',
+  שקית: 'שקיות',
+  בקבוק: 'בקבוקים',
+};
+
+export function formatAmount(amount: string, quantity: number): string {
+  if (quantity <= 1) return amount;
+
+  const [rawNumber, ...rest] = amount.trim().split(/\s+/);
+  const baseAmount = parseAmountNumber(rawNumber);
+  if (baseAmount == null || rest.length === 0) {
+    return `${quantity} × ${amount}`;
+  }
+
+  const unit = rest.join(' ');
+  const scaledAmount = baseAmount * quantity;
+  const scaledUnit = scaledAmount > 1 && PLURAL_UNITS[unit] ? PLURAL_UNITS[unit] : unit;
+  return `${formatNumber(scaledAmount)} ${scaledUnit}`;
+}
+
+function formatSelectedItemCount(count: number): string {
+  return count === 1 ? 'פריט אחד בארוחה' : `${count} פריטים בארוחה`;
+}
+
 export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props) {
   const [items, setItems] = useState<MealCatalogItem[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<MealCatalogItem | null>(null);
+  const [selection, setSelection] = useState<SelectionState>({});
   const [time, setTime] = useState(defaultTime);
   const [adding, setAdding] = useState(false);
 
@@ -73,12 +128,38 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
   }, [items, query]);
 
   const groups = useMemo(() => groupByCategory(filtered), [filtered]);
+  const selectedItems = useMemo(() => Object.values(selection), [selection]);
+  const summary = useMemo(() => selectedItems.reduce(
+    (acc, selectedItem) => ({
+      yellowStars: acc.yellowStars + selectedItem.item.numberOfYellowStars * selectedItem.quantity,
+      redStars: acc.redStars + selectedItem.item.numberOfRedStars * selectedItem.quantity,
+    }),
+    { yellowStars: 0, redStars: 0 },
+  ), [selectedItems]);
+
+  function setQuantity(item: MealCatalogItem, nextQuantity: number) {
+    setSelection((prev) => {
+      const next = { ...prev };
+      if (nextQuantity <= 0) {
+        delete next[item._id];
+      } else {
+        next[item._id] = { item, quantity: nextQuantity };
+      }
+      return next;
+    });
+  }
+
+  function addItem(item: MealCatalogItem) {
+    const selectedItem = selection[item._id];
+    if (selectedItem) return;
+    setQuantity(item, 1);
+  }
 
   async function handleAdd() {
-    if (!selected) return;
+    if (selectedItems.length === 0) return;
     setAdding(true);
     try {
-      await onAdd(selected, time);
+      await onAdd({ items: selectedItems, ...summary }, time);
       onClose();
     } finally {
       setAdding(false);
@@ -100,15 +181,31 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
               type="text"
               placeholder="חיפוש..."
               value={query}
-              onChange={(e) => { setQuery(e.target.value); setSelected(null); }}
+              onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
             />
             {query && (
-              <button className={styles.clearBtn} onClick={() => { setQuery(''); setSelected(null); }} type="button">
+              <button className={styles.clearBtn} onClick={() => setQuery('')} type="button">
                 ×
               </button>
             )}
           </div>
+
+          {selectedItems.length > 0 && (
+            <div className={styles.builderSummary} data-testid="meal-builder-summary">
+              <div className={styles.summaryHeader}>
+                <span className={styles.summaryTitle}>סיכום הארוחה</span>
+                <span className={styles.summaryCount}>{formatSelectedItemCount(selectedItems.length)}</span>
+              </div>
+              <div className={styles.summaryScores}>
+                <span className={styles.summaryPill}>⭐ {formatNumber(summary.yellowStars)}</span>
+                <span className={styles.summaryPill}>
+                  <span className={styles.redStars}>★</span> {formatNumber(summary.redStars)}
+                </span>
+              </div>
+              <span className={styles.summaryHint}>סה״כ ניקוד לפי הכמויות שנבחרו</span>
+            </div>
+          )}
         </div>
 
         <div className={styles.list}>
@@ -120,21 +217,62 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
           {groups.map(([category, catItems]) => (
             <div key={category}>
               <div className={styles.categoryHeader}>{category}</div>
-              {catItems.map((item) => (
-                <button
-                  key={item._id}
-                  className={`${styles.row} ${selected?._id === item._id ? styles.rowSelected : ''}`}
-                  onClick={() => setSelected(item)}
-                  type="button"
-                >
-                  <Stars yellow={item.numberOfYellowStars} red={item.numberOfRedStars} />
-                  <span className={styles.nameCol}>
-                    <span className={styles.mealName}>{item.mealName}</span>
-                    <span className={styles.amount}>{item.amount}</span>
-                  </span>
-                  {selected?._id === item._id && <span className={styles.check}>✓</span>}
-                </button>
-              ))}
+              {catItems.map((item) => {
+                const selectedItem = selection[item._id];
+                return (
+                  <div
+                    key={item._id}
+                    className={`${styles.row} ${selectedItem ? styles.rowSelected : ''}`}
+                    data-testid={`catalog-row-${item.mealName}`}
+                    onClick={() => addItem(item)}
+                    role={selectedItem ? undefined : 'button'}
+                    tabIndex={selectedItem ? undefined : 0}
+                    onKeyDown={(e) => {
+                      if (!selectedItem && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        addItem(item);
+                      }
+                    }}
+                  >
+                    {selectedItem && (
+                      <div className={styles.quantityControl} aria-label={`כמות ${item.mealName}`}>
+                        <button
+                          className={styles.quantityBtn}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setQuantity(item, selectedItem.quantity - 1);
+                          }}
+                          type="button"
+                          aria-label={`הפחת ${item.mealName}`}
+                        >
+                          −
+                        </button>
+                        <span className={styles.quantityValue} data-testid={`catalog-quantity-${item.mealName}`}>
+                          {selectedItem.quantity}
+                        </span>
+                        <button
+                          className={styles.quantityBtn}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setQuantity(item, selectedItem.quantity + 1);
+                          }}
+                          type="button"
+                          aria-label={`הוסף עוד ${item.mealName}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
+                    <Stars yellow={item.numberOfYellowStars} red={item.numberOfRedStars} />
+                    <span className={styles.nameCol}>
+                      <span className={styles.mealName}>{item.mealName}</span>
+                      <span className={styles.amount}>
+                        {formatAmount(item.amount, selectedItem?.quantity ?? 1)}
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>
@@ -155,7 +293,7 @@ export default function MealCatalogSheet({ defaultTime, onAdd, onClose }: Props)
             <button
               className={styles.add}
               onClick={handleAdd}
-              disabled={!selected || adding}
+              disabled={selectedItems.length === 0 || adding}
               type="button"
             >
               {adding ? 'מוסיף…' : 'הוסף ארוחה ✓'}
