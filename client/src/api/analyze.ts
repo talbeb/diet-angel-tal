@@ -1,7 +1,8 @@
 import { Meal, RawIngredient } from '../types';
+import { apiFetch } from './http';
 
-const BASE = '/api';
-const MAX_DIMENSION = 1024; // px — keeps base64 well under proxy limits
+const MAX_DIMENSION = 960; // px, keeps Worker-side payload handling tiny
+const JPEG_QUALITY = 0.72;
 
 function resizeImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -19,7 +20,7 @@ function resizeImage(file: File): Promise<Blob> {
       canvas.toBlob(
         (blob) => (blob ? resolve(blob) : reject(new Error('Canvas toBlob failed'))),
         'image/jpeg',
-        0.85,
+        JPEG_QUALITY,
       );
     };
     img.onerror = reject;
@@ -27,14 +28,29 @@ function resizeImage(file: File): Promise<Blob> {
   });
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      resolve(result.split(',')[1] ?? '');
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function analyzeImage(file: File): Promise<RawIngredient[]> {
   const resized = await resizeImage(file);
-  const formData = new FormData();
-  formData.append('image', resized, 'image.jpg');
+  const imageBase64 = await blobToBase64(resized);
 
-  const res = await fetch(`${BASE}/analyze-image`, {
+  const res = await apiFetch('/analyze-image', {
     method: 'POST',
-    body: formData,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      imageBase64,
+      mimeType: resized.type || 'image/jpeg',
+    }),
   });
 
   if (!res.ok) {
@@ -53,7 +69,7 @@ export async function addAnalyzedMeal(params: {
   yellowStars: number;
   redStars: number;
 }): Promise<Meal> {
-  const res = await fetch(`${BASE}/analyze/add-meal`, {
+  const res = await apiFetch('/analyze/add-meal', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
