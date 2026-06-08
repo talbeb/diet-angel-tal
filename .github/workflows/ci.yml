@@ -21,12 +21,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
             package-lock.json
             server/package-lock.json
             client/package-lock.json
+
+      # The npm bundled with older Node hits "Exit handler never called!" on
+      # `npm ci`, exiting 0 without installing and breaking the build downstream.
+      - name: Pin npm
+        run: npm install -g npm@11
 
       - name: Install dependencies
         run: |
